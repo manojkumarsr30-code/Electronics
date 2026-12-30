@@ -1,0 +1,7 @@
+"use client";
+import {FormEvent,useState} from "react";
+export type Field=[name:string,label:string,pattern:RegExp,error:string];
+export const common:Record<string,Field>={name:["name","Full name",/\S{2,}/,"Enter your name"],email:["email","Email",/^\S+@\S+\.\S+$/,"Enter a valid email"],phone:["phone","Phone number",/^[6-9]\d{9}$/,"Enter a 10-digit mobile number"]};
+export default function Form({fields,button,onDone}:{fields:Field[];button:string;onDone:(v:Record<string,string>)=>void|Promise<void>}){const [v,setV]=useState<Record<string,string>>({}),[e,setE]=useState<Record<string,string>>({}),[pending,setPending]=useState(false),[error,setError]=useState("");
+const submit=async(ev:FormEvent)=>{ev.preventDefault();if(pending)return;const x=Object.fromEntries(fields.filter(([n,,re])=>!re.test((v[n]??"").trim())).map(([n,,,m])=>[n,m]));setE(x);setError("");if(!Object.keys(x).length){setPending(true);try{await onDone(v);setV({})}catch(error){setError(error instanceof Error?error.message:"Submission failed. Please try again.")}finally{setPending(false)}}};
+return <form noValidate onSubmit={submit} className="box grid gap-3">{fields.map(([n,l])=><label key={n} className="grid gap-1 font-semibold">{l}<input className="input" value={v[n]??""} aria-invalid={!!e[n]} disabled={pending} onChange={x=>setV({...v,[n]:x.target.value})}/>{e[n]&&<span className="text-sm text-red-500">{e[n]}</span>}</label>)}{error&&<p role="alert" className="text-sm text-red-500">{error}</p>}<button className="btn" disabled={pending}>{pending?"Submitting...":button}</button></form>}

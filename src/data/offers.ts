@@ -1,0 +1,1 @@
+export const offers=[{title:"Laptop week",text:"Save on study and work laptops",href:"/category/laptop"},{title:"Sound upgrade",text:"Deals on headphones",href:"/category/headphones"},{title:"Add the extras",text:"Accessories from ₹199",href:"/accessories"}];

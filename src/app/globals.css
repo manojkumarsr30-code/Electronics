@@ -1,0 +1,18 @@
+@import "tailwindcss";
+:root{--bg:#fff;--soft:#f4f6fa;--card:#fff;--ink:#0b1b3f;--muted:#5d6680;--line:#e3e7f0}
+.dark{--bg:#0a1020;--soft:#101a30;--card:#131e38;--ink:#eef2ff;--muted:#a3acc6;--line:#263452}
+@theme inline{--color-bg:var(--bg);--color-soft:var(--soft);--color-card:var(--card);--color-ink:var(--ink);--color-muted:var(--muted);--color-line:var(--line);--color-blue:#0057ff}
+body{background:var(--bg);color:var(--ink);font-family:Manrope,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+@layer components{
+.wrap{@apply mx-auto max-w-7xl px-4}
+.btn{@apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue px-5 font-semibold text-white transition hover:brightness-110 active:scale-95 disabled:opacity-40}
+.ghost{@apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line px-4 font-semibold transition hover:border-blue active:scale-95}
+.box{@apply rounded-2xl border border-line bg-card p-5 shadow-sm}
+.input{@apply min-h-11 w-full rounded-xl border border-line bg-card px-3}
+.grid-p{@apply grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4}
+h1{@apply text-3xl font-extrabold tracking-tight md:text-4xl} h2{@apply text-2xl font-bold}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.announcement-track{animation:announcement-scroll 24s linear infinite}
+.announcement-copy{display:inline-block}
+@keyframes announcement-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}

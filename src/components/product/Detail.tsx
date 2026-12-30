@@ -1,0 +1,25 @@
+"use client";
+import {useEffect,useState} from "react";import {useRouter} from "next/navigation";import {AnimatePresence,motion} from "motion/react";
+import {all,byId,catName,inr} from "@/lib";import {useStore} from "@/lib/store";import {Crumbs,Photo} from "@/components/ui";import {Grid,Price} from "./Card";
+const views=["","&fp-x=.3&fp-y=.3&crop=focalpoint&fp-z=1.8","&fp-x=.7&fp-y=.6&crop=focalpoint&fp-z=1.8"];
+export default function Detail({id}:{id:string}){const p=byId(id)!,s=useStore(),router=useRouter(),[q,setQ]=useState(1),[i,setI]=useState(0),[pin,setPin]=useState(""),[msg,setMsg]=useState("");
+const [variantId,setVariantId]=useState(p.variants[0]?.id??"");
+const variant=p.variants.find(v=>v.id===variantId)||p.variants[0];
+useEffect(()=>{setVariantId(p.variants[0]?.id??"");setI(0)},[p.id,p.variants]);
+const {ready,view}=s;useEffect(()=>{if(ready)view(id)},[id,ready]); // eslint-disable-line react-hooks/exhaustive-deps
+const variantImage=variant?.image||p.image;
+const imgs=(p.gallery?.length?p.gallery:[p.image].filter(Boolean)).map(src=>src===p.image&&variantImage!==p.image?variantImage:src);
+const acc=all.filter(x=>x.accessory&&x.category===p.category&&x.id!==id),rel=all.filter(x=>x.accessory===p.accessory&&x.category===p.category&&x.id!==id).slice(0,4),rec=s.recent.filter(x=>x!==id).flatMap(x=>byId(x)??[]).slice(0,4);
+return <main className="wrap py-8"><Crumbs items={[p.accessory?["Accessories","/accessories"]:[catName(p.category),`/category/${p.category}`],[p.name]]}/>
+<div className="grid gap-8 md:grid-cols-2"><div><AnimatePresence mode="wait"><motion.div key={i} initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}><Photo src={imgs[i]} alt={p.name}/></motion.div></AnimatePresence><div className="mt-3 flex gap-3">{imgs.map((m,n)=><button key={n} aria-label={`View ${n+1}`} onClick={()=>setI(n)} className={`w-20 rounded-xl border-2 ${n===i?"border-blue":"border-line"}`}><Photo src={m} alt={p.name}/></button>)}</div></div>
+<div className="space-y-4"><p className="text-muted">{p.brand} · Model {p.modelNumber}</p><h1>{p.name}</h1><p>★ {p.rating}, {p.reviews} reviews (sample data)</p>
+<p className="flex flex-wrap items-baseline gap-2"><b className="text-lg">{inr(variant?.price??p.price)}</b><s className="text-sm text-muted">{inr(variant?.originalPrice??p.originalPrice)}</s><span className="text-sm font-bold text-blue">{Math.round((1-(variant?.price??p.price)/(variant?.originalPrice??p.originalPrice))*100)}% off</span></p>
+<p>You save {inr((variant?.originalPrice??p.originalPrice)-(variant?.price??p.price))}</p><p>{p.description}</p><p className="font-bold">{variant?.available?"In stock":"Out of stock"}{variant?.stock!==undefined?` · ${variant.stock} units`:""}</p>
+{p.variants.length>0&&<div><b className="mb-2 block">Choose configuration</b><div className="flex flex-wrap gap-2">{p.variants.map(v=><button key={v.id} disabled={!v.available} className={`ghost ${v.id===variantId?"!border-blue !bg-blue/10":""} disabled:line-through`} onClick={()=>{setVariantId(v.id);setI(0);setQ(1)}}>{v.name}{!v.available?" · Unavailable":""}</button>)}</div></div>}
+<div className="flex items-center gap-2"><button className="ghost" aria-label="Decrease" onClick={()=>setQ(Math.max(1,q-1))}>−</button><b>{q}</b><button className="ghost" aria-label="Increase" onClick={()=>setQ(Math.min(variant?.stock??10,Math.max(1,q+1)))}>+</button></div>
+<div className="flex flex-wrap gap-2"><button className="btn" disabled={!variant?.available} onClick={()=>s.add(id,q,variant?.id)}>Add to cart</button><button className="btn !bg-[#0b1b3f]" disabled={!variant?.available} onClick={()=>{s.add(id,q,variant?.id);router.push("/checkout")}}>Buy now</button><button className="ghost" onClick={()=>s.toggleWish(id)}>{s.wish.includes(id)?"Remove from wishlist":"Add to wishlist"}</button><button className="ghost" onClick={()=>s.toggleCompare(id)}>Compare</button></div>
+<div className="box space-y-2"><b>Delivery estimate</b><div className="flex gap-2"><input className="input" placeholder="6-digit pincode" value={pin} onChange={e=>setPin(e.target.value)}/><button className="ghost" onClick={()=>setMsg(/^[1-9]\d{5}$/.test(pin)?"Estimated delivery: 3 to 5 days":"Enter a valid 6-digit pincode")}>Check</button></div><p>{msg}</p></div></div></div>
+<h2 className="mb-3 mt-10">Specifications</h2><dl className="box">{Object.entries({...p.specs,...(variant?.specs??{})}).map(([k,v])=><div key={k} className="grid grid-cols-2 border-b border-line py-2"><dt className="text-muted">{k}</dt><dd>{v}</dd></div>)}</dl>
+{!p.accessory&&<section className="mt-10"><h2 className="mb-4">Compatible accessories</h2><Grid list={acc}/></section>}
+{rel.length>0&&<section className="mt-10"><h2 className="mb-4">Related products</h2><Grid list={rel}/></section>}
+{rec.length>0&&<section className="mt-10"><div className="mb-4 flex items-center justify-between"><h2>Recently viewed</h2><button className="ghost" onClick={s.clearRecent}>Clear all</button></div><Grid list={rec}/></section>}</main>}

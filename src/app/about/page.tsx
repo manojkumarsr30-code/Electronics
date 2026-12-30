@@ -1,0 +1,3 @@
+import {Page,Reveal} from "@/components/ui";
+const s=[["About the store","Voltkart is an electronics shop with accessories matched to each product type."],["Our mission","Make choosing electronics simple and clear."],["Our vision","A shop where the right device and the right add-on are easy to find."],["Why shop with us","Side-by-side comparison, clear rupee pricing and guest shopping."],["Shopping benefits","Wishlist, saved cart, matched accessories and free delivery over ₹999."]];
+export default function About(){return <Page title="About us"><div className="grid gap-4 md:grid-cols-2">{s.map(([t,x],i)=><Reveal key={t} className={`rounded-3xl p-10 ${i?"box":"bg-blue text-white md:col-span-2"}`}><h2>{t}</h2><p>{x}</p></Reveal>)}</div></Page>}

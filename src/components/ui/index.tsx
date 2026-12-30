@@ -1,0 +1,9 @@
+"use client";
+import Image from "next/image";import Link from "next/link";import {motion} from "motion/react";import {useEffect,useState,ReactNode} from "react";import {Package} from "lucide-react";
+export function Photo({src,alt,className=""}:{src:string;alt:string;className?:string}){const [state,set]=useState(src?"load":"none");
+useEffect(()=>{set(src?"load":"none")},[src]);
+return <div className={`relative aspect-square overflow-hidden rounded-xl bg-soft ${className}`}>{state==="none"?<div className="grid h-full place-content-center justify-items-center gap-2 p-3 text-center text-sm text-muted"><Package/>{alt}<small>Photo to be added</small></div>:<>{state==="load"&&<div className="absolute inset-0 animate-pulse bg-line"/>}<Image src={src} alt={alt} fill sizes="(max-width:768px) 50vw, 400px" className="object-cover transition duration-500 group-hover:scale-105" onLoad={()=>set("ok")} onError={()=>set("none")}/></>}</div>}
+export const Reveal=({children,className=""}:{children:ReactNode;className?:string})=><motion.div className={className} initial={{opacity:0,y:20}} whileInView={{opacity:1,y:0}} viewport={{once:true}}>{children}</motion.div>;
+export const Crumbs=({items}:{items:[string,string?][]})=><nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap gap-2 text-sm text-muted"><Link href="/">Home</Link>{items.map(([n,h])=><span key={n} className="flex gap-2">/ {h?<Link href={h}>{n}</Link>:n}</span>)}</nav>;
+export const Empty=({title,href="/shop",cta="Shop all products"}:{title:string;href?:string;cta?:string})=><div className="box my-8 grid justify-items-center gap-4 py-16 text-center"><h2>{title}</h2><Link className="btn" href={href}>{cta}</Link></div>;
+export const Page=({title,crumb,children}:{title:string;crumb?:string;children:ReactNode})=><main className="wrap py-8"><Crumbs items={[[crumb??title]]}/><h1 className="mb-6">{title}</h1>{children}</main>;

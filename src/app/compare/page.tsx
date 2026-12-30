@@ -1,0 +1,6 @@
+"use client";
+import Link from "next/link";import {byId,inr,catName} from "@/lib";import {useCompare} from "@/hooks";import {Empty,Page,Photo} from "@/components/ui";
+export default function Compare(){const c=useCompare(),l=c.compare.flatMap(i=>byId(i)??[]);
+const keys=[...new Set(l.flatMap(p=>Object.keys(p.specs)))];
+const rows:[string,string[]][]=[["Brand",l.map(p=>p.brand)],["Category",l.map(p=>catName(p.category))],["Price",l.map(p=>inr(p.price))],["Rating",l.map(p=>String(p.rating))],["Availability",l.map(p=>p.available?"In stock":"Out of stock")],...keys.map(k=>[k,l.map(p=>p.specs[k]??"Not listed")] as [string,string[]])];
+return <Page title="Compare products">{l.length?<><p className="mb-3 text-muted">Rows that differ are highlighted.</p><div className="overflow-x-auto"><table className="w-full min-w-[500px] text-left"><thead><tr><th/>{l.map(p=><th key={p.id} className="w-52 p-2 align-top"><Photo src={p.image} alt={p.name}/><Link href={`/product/${p.slug}`}>{p.name}</Link><br/><button className="text-sm underline" onClick={()=>c.toggle(p.id)}>Remove</button></th>)}</tr></thead><tbody>{rows.map(([k,v])=><tr key={k} className={`border-t border-line ${new Set(v).size>1?"bg-blue/10":""}`}><th className="p-2">{k}</th>{v.map((x,i)=><td key={i} className="p-2">{x}</td>)}</tr>)}</tbody></table></div></>:<Empty title="Nothing to compare yet"/>}</Page>}
